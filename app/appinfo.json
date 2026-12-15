@@ -1,0 +1,12 @@
+{
+  "id": "com.rf1705.bluetoothhidfix",
+  "version": "0.1.0",
+  "vendor": "RF1705",
+  "title": "Bluetooth HID Fix",
+  "type": "web",
+  "main": "index.html",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#142c52",
+  "appDescription": "Experimental Bluetooth HID output report compatibility fix for rooted LG TVs."
+}
