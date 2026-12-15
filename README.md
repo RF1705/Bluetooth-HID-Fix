@@ -1,5 +1,10 @@
 # Bluetooth HID Fix for webOS
 
+[![CI](https://github.com/RF1705/Bluetooth-HID-Fix/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/RF1705/Bluetooth-HID-Fix/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/RF1705/Bluetooth-HID-Fix?label=latest%20release)](https://github.com/RF1705/Bluetooth-HID-Fix/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/RF1705/Bluetooth-HID-Fix/total?label=downloads)](https://github.com/RF1705/Bluetooth-HID-Fix/releases)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/rf1705)
+
 Independent experimental homebrew utility for **rooted LG webOS TVs** with affected MediaTek Bluedroid firmware. It fixes HID output report headers (0xA3 -> 0xA2), originally discovered while implementing Nintendo Switch Online SNES controller support in SonicWebMania.
 
 App ID: `com.rf1705.bluetoothhidfix`. Version: 0.1.0.
@@ -31,3 +36,7 @@ The tested one-byte patch was previously verified on hardware for SNES controlle
 Run `python3 tools/make-icons.py`, install `@webos-tools/cli@3.0.2`, then `ares-package app` and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest and repository index. Publish the draft only after hardware testing.
 
 Original implementation: [Homebrew Channel fork PR #1](https://github.com/RF1705/webos-homebrew-channel/pull/1).
+
+## Support development
+
+If this project is useful to you, you can support its development on [Buy Me a Coffee](https://buymeacoffee.com/rf1705). Thank you!
