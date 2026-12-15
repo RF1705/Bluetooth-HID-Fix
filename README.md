@@ -35,8 +35,6 @@ The tested one-byte patch was previously verified on hardware for SNES controlle
 
 Run `python3 tools/make-icons.py`, install `@webos-tools/cli@3.0.2`, then `ares-package app` and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest and repository index. Publish the draft only after hardware testing.
 
-Original implementation: [Homebrew Channel fork PR #1](https://github.com/RF1705/webos-homebrew-channel/pull/1).
-
 ## Support development
 
 If this project is useful to you, you can support its development on [Buy Me a Coffee](https://buymeacoffee.com/rf1705). Thank you!
