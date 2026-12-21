@@ -35,7 +35,7 @@ The tested one-byte patch was previously verified on hardware for SNES controlle
 
 ## Build
 
-Run `python3 tools/make-icons.py`, install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest, icon and repository index. Publish the draft only after hardware testing.
+Run `cp assets/icon160.png icon160.png`, install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest, icon and repository index. Publish the draft only after hardware testing.
 
 ## Support development
 
