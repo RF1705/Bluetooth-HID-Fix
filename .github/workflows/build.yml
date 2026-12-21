@@ -12,6 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: capstone-engine/capstone
+          ref: 13f1decbc9181770e9211edb188c14f0699a41b6 # Capstone 5.0.8
+          path: .deps/capstone
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install ziglang==0.15.2
+      - run: sudo apt-get update && sudo apt-get install -y qemu-user
+      - run: |
+          sh tools/build-scanner.sh .deps/capstone host
+          sh tools/build-scanner.sh .deps/capstone armv7
+          sh tools/build-scanner.sh .deps/capstone aarch64
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -20,6 +35,8 @@ jobs:
           node --check app/main.js
           sh tests/patch-test.sh
           python3 tests/dynamic-test.py
+          python3 tests/cross-test.py
+          rm app/bin/hid-scan-x86_64
           cp assets/icon160.png icon160.png
       - run: npm install -g @webos-tools/cli@3.2.6
       - run: ares-package app

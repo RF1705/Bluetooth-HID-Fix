@@ -1,6 +1,7 @@
 """Synthetic ARM ELF fixtures; no proprietary firmware or root access required."""
 import hashlib
 import os
+import shutil
 from pathlib import Path
 import struct
 import subprocess
@@ -9,6 +10,19 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "app/patch.sh"
 SIGNATURE = bytes.fromhex("38 69 00 f0 10 f8 01 23 12 e0 bb 68 03 22 da 80 bb 69 1b 79 ba 68 f9 69 18 46")
+
+
+def register_variant(frame=6, scratch=4, tmp=1):
+    def ldr(r, base, disp):
+        return 0x6800 | (disp // 4 << 6) | (base << 3) | r
+
+    return struct.pack(
+        "<13H", ldr(0, frame, 16), 0xF000, 0xF810, 0x2301, 0xE012,
+        ldr(scratch, frame, 8), 0x2003 | (tmp << 8),
+        0x8000 | (3 << 6) | (scratch << 3) | tmp,
+        ldr(scratch, frame, 24), 0x7800 | (4 << 6) | (scratch << 3) | scratch,
+        ldr(2, frame, 8), ldr(1, frame, 28), 0x4600 | (scratch << 3),
+    )
 
 
 def elf(*, positions=(0x180,), signature=SIGNATURE, machine=40, flags=5):
@@ -66,6 +80,31 @@ class DynamicPatchTests(unittest.TestCase):
     def test_backward_bl(self):
         relocated = SIGNATURE[:2] + bytes.fromhex("ff f7 f0 ff") + SIGNATURE[6:]
         self.patch(elf(signature=relocated), 0x18C)
+
+    def test_alternate_registers(self):
+        self.patch(elf(signature=register_variant()), 0x18C)
+
+    def test_inconsistent_register_flow(self):
+        wrong = bytearray(register_variant())
+        wrong[14] ^= 1  # STRH no longer uses the MOV temporary.
+        self.rejected(elf(signature=wrong))
+
+    def test_clobbered_frame_register(self):
+        self.rejected(elf(signature=register_variant(frame=6, scratch=6)))
+
+    def test_wrong_report_field_offset(self):
+        wrong = bytearray(SIGNATURE)
+        wrong[14] ^= 0x40
+        self.rejected(elf(signature=wrong))
+
+    def test_branch_does_not_skip_hid_path(self):
+        wrong = SIGNATURE[:8] + bytes.fromhex("02 e0") + SIGNATURE[10:]
+        self.rejected(elf(signature=wrong))
+
+    def test_ambiguous_variant(self):
+        image = bytearray(elf())
+        image[0x280:0x280 + len(SIGNATURE)] = register_variant()
+        self.rejected(image)
 
     def test_ambiguous(self):
         self.rejected(elf(positions=(0x180, 0x280)))
@@ -130,6 +169,7 @@ class DynamicPatchTests(unittest.TestCase):
             text = text.replace(old, new)
         script = app / "patch.sh"
         script.write_text(text)
+        shutil.copytree(SCRIPT.parent / "bin", app / "bin")
         mockbin = base / "bin"
         mockbin.mkdir()
         for name in ("mount", "umount", "systemctl"):
@@ -146,6 +186,7 @@ class DynamicPatchTests(unittest.TestCase):
         self.assertTrue(hook.exists())
         self.assertIn("prepared=yes", invoke(script, "--status").stdout)
         old_meta = (cache / "meta").read_text()
+        self.assertTrue(old_meta.startswith("capstone-v1 "))
         cached_inode = (cache / "patched.so").stat().st_ino
         self.assertEqual(invoke(script, "--enable").returncode, 0)
         self.assertEqual((cache / "patched.so").stat().st_ino, cached_inode)

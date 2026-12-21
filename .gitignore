@@ -3,3 +3,7 @@ icon160.png
 *.manifest.json
 repo.json
 __pycache__/
+.build/
+.deps/
+app/bin/
+app/licenses/

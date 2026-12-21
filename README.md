@@ -27,7 +27,9 @@ Rooted Homebrew Channel is required. The app uses its existing local exec API fo
 
 ## Safety
 
-Opt-in only. The detector accepts little-endian ARM ELF32 shared objects and scans only executable load segments for the previously hardware-tested Thumb instruction sequence. The relative BL target may change, but its encoding and both branch targets must be valid; exactly one recognized sequence is required, including already-corrected matches. Different instruction layouts, ambiguous matches and other architectures are rejected. This narrow decoder is not a general-purpose disassembler. The known library retains its expected patched SHA-256 check; new matches are experimental, not proof of hardware compatibility.
+Opt-in only. The statically linked Capstone 5.0.8 helper decodes little-endian ARM ELF32 executable load segments and validates the previously hardware-tested Thumb instruction idiom, including operand types, register data flow, memory offsets and branch targets. It permits selected register allocation changes and relocated calls while requiring exactly one recognized sequence, including already-corrected matches. Other instruction layouts, ambiguous matches and AArch64 input libraries are rejected. The helper is included for both ARMv7 and AArch64 Linux hosts, using static musl binaries; it does not rely on the TV’s libc or an installed Python runtime. The known library retains its expected patched SHA-256 check; new matches are experimental, not proof of hardware compatibility.
+
+If you tested an earlier unreleased build with the shell scanner, disable it and fully reboot before testing this build. Old cache metadata is not accepted by the new scanner.
 
 Enabling prepares and hashes a patched copy once for the exact current library, in a root-owned private cache. At boot the hook verifies the input and cached output hashes, and refuses to apply a stale cache after an OTA update. Open the app and explicitly enable again to prepare a new firmware candidate. Disabling removes the cache and startup hook; a full reboot restores the original library. The firmware is never written; a private temporary copy is bind-mounted. Existing foreign mounts and inactive Bluetooth services are skipped. The Bluetooth service is restarted; on failure the script attempts to unmount and restart the original service. Bluetooth devices may disconnect temporarily.
 
@@ -38,6 +40,20 @@ The tested one-byte patch was previously verified on hardware for SNES controlle
 Inspect a local library without changing it: `sh app/patch.sh --scan /path/to/libbluetooth.default.so`. `--build SOURCE DESTINATION` creates a separate candidate copy; it does not install or activate it.
 
 ## Build
+
+Build the bundled native helpers first. Checkout [Capstone 5.0.8](https://github.com/capstone-engine/capstone/tree/13f1decbc9181770e9211edb188c14f0699a41b6) at commit `13f1decbc9181770e9211edb188c14f0699a41b6` into `.deps/capstone`. Install GCC, make, binutils, QEMU user-mode and `python3 -m pip install ziglang==0.15.2`, then run:
+
+```sh
+sh tools/build-scanner.sh .deps/capstone host
+sh tools/build-scanner.sh .deps/capstone armv7
+sh tools/build-scanner.sh .deps/capstone aarch64
+sh tests/patch-test.sh
+python3 tests/dynamic-test.py
+python3 tests/cross-test.py
+rm app/bin/hid-scan-x86_64
+```
+
+Bundled Capstone, musl and Zig license notices are copied into `app/licenses`. The host build is for testing only; the IPK contains the ARMv7 and AArch64 helpers.
 
 Run `cp assets/icon160.png icon160.png`, install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest, icon and repository index. Publish the draft only after hardware testing.
 

@@ -50,8 +50,8 @@
         enabled = /^enabled=yes$/m.test(out);
         prepared = /^prepared=yes$/m.test(out);
         el('enable').textContent = state === 'candidate' ? 'Enable experimental fix' : 'Enable on boot';
-        text('state', ({supported:'Hardware-tested firmware',candidate:'Experimental firmware match',patched:'Patched library visible',stockfixed:'Corrected instruction detected',unsupported:'Unsupported firmware'})[state] || 'Unknown');
-        text('detail', ({unsupported:'No unique recognizable HID instruction sequence; no patch will be applied.',candidate:'A unique matching ARM/Thumb instruction sequence was found. This firmware has not been hardware-tested; enable only if you accept the risk.',patched:'Prepared patched library is visible.',stockfixed:'The recognized sequence already contains the corrected instruction.',supported:'The library matches the hardware-tested firmware hash.'})[state] || 'Unable to verify firmware.');
+        text('state', ({supported:'Hardware-tested firmware',candidate:'Experimental firmware match',patched:'Patched library visible',stockfixed:'Corrected instruction detected',unsupported:'Unsupported firmware',unavailable:'Scanner unavailable'})[state] || 'Unknown');
+        text('detail', ({unsupported:'No unique recognizable HID instruction sequence; no patch will be applied.',unavailable:'The native Capstone scanner could not run on this device. No patch will be prepared.',candidate:'A unique matching ARM/Thumb instruction sequence was found. This firmware has not been hardware-tested; enable only if you accept the risk.',patched:'Prepared patched library is visible.',stockfixed:'The recognized sequence already contains the corrected instruction.',supported:'The library matches the hardware-tested firmware hash.'})[state] || 'Unable to verify firmware.');
         text('enabled', enabled ? (prepared ? 'Enabled on next boot' : 'Previous firmware configured; prepare again') : 'Disabled on next boot');
         text('hash', ( /^sha256=(.*)$/m.exec(out) || ['', ''])[1]);
         text('log', out.indexOf('Last boot: ') >= 0 ? out.slice(out.indexOf('Last boot: ')) : '');
