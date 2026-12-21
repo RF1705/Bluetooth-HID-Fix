@@ -7,9 +7,11 @@
 
 Independent experimental homebrew utility for **rooted LG webOS TVs** with affected MediaTek Bluedroid firmware. It fixes HID output report headers (0xA3 -> 0xA2), originally discovered while implementing Nintendo Switch Online SNES controller support in SonicWebMania.
 
-App ID: `com.rf1705.bluetoothhidfix`. Version: 0.1.0.
+App ID: `com.github.rf1705.bluetoothhidfix`. Version: 0.1.1.
 
 ## Install / test
+
+**Migration from 0.1.0:** The application ID changed to comply with the Homebrew repository naming policy. Disable the old app's boot hook, fully reboot, and uninstall the old app before installing 0.1.1. The new ID is a separate app, not an in-place update.
 
 Download the IPK from the [Actions build](https://github.com/RF1705/Bluetooth-HID-Fix/actions) or install a published release via the Homebrew Channel. After a release is published, add this custom repository URL to the Homebrew Channel:
 
@@ -33,7 +35,7 @@ The tested one-byte patch was previously verified on hardware for SNES controlle
 
 ## Build
 
-Run `python3 tools/make-icons.py`, install `@webos-tools/cli@3.0.2`, then `ares-package app` and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest and repository index. Publish the draft only after hardware testing.
+Run `python3 tools/make-icons.py`, install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest, icon and repository index. Publish the draft only after hardware testing.
 
 ## Support development
 

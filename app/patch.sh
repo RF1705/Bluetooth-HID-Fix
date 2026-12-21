@@ -76,7 +76,7 @@ apply_fix() (
 )
 
 
-APP=/media/developer/apps/usr/palm/applications/com.rf1705.bluetoothhidfix
+APP=/media/developer/apps/usr/palm/applications/com.github.rf1705.bluetoothhidfix
 HOOK=/var/lib/webosbrew/init.d/85-bluetooth-hid-fix
 LIB=/usr/lib/libbluetooth.default.so
 LOG=/var/lib/webosbrew/bluetooth-hid-fix.log

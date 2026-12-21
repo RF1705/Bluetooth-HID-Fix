@@ -1,6 +1,6 @@
 {
-  "id": "com.rf1705.bluetoothhidfix",
-  "version": "0.1.0",
+  "id": "com.github.rf1705.bluetoothhidfix",
+  "version": "0.1.1",
   "vendor": "RF1705",
   "title": "Bluetooth HID Fix",
   "type": "web",

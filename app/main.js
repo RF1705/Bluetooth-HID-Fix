@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var base = 'luna://org.webosbrew.hbchannel.service/';
-  var script = '/media/developer/apps/usr/palm/applications/com.rf1705.bluetoothhidfix/patch.sh';
+  var script = '/media/developer/apps/usr/palm/applications/com.github.rf1705.bluetoothhidfix/patch.sh';
   var busy = false, bridge = null, state = 'unknown', enabled = false, reachable = false;
   function el(id) { return document.getElementById(id); }
   function text(id, value) { el(id).textContent = value; }

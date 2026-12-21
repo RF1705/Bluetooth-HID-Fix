@@ -14,14 +14,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - run: |
           sh -n app/patch.sh
           node --check app/main.js
           sh tests/patch-test.sh
           python3 tools/make-icons.py
-      - run: npm install -g @webos-tools/cli@3.0.2
+      - run: npm install -g @webos-tools/cli@3.2.6
       - run: ares-package app
+      - run: python3 tools/check-ipk.py
       - run: python3 tools/manifest.py
       - uses: actions/upload-artifact@v4
         with:
