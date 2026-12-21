@@ -19,6 +19,7 @@ jobs:
           sh -n app/patch.sh
           node --check app/main.js
           sh tests/patch-test.sh
+          python3 tests/dynamic-test.py
           cp assets/icon160.png icon160.png
       - run: npm install -g @webos-tools/cli@3.2.6
       - run: ares-package app

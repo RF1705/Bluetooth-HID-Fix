@@ -27,11 +27,15 @@ Rooted Homebrew Channel is required. The app uses its existing local exec API fo
 
 ## Safety
 
-Opt-in only. Exactly one tested library SHA-256 is accepted, the instruction signature must occur once, and the patched output hash must match. The firmware is never written; a private temporary copy is bind-mounted. Existing foreign mounts and inactive Bluetooth services are skipped. The Bluetooth service is restarted; on failure the script attempts to unmount and restart the original service. Bluetooth devices may disconnect temporarily.
+Opt-in only. The detector accepts little-endian ARM ELF32 shared objects and scans only executable load segments for the previously hardware-tested Thumb instruction sequence. The relative BL target may change, but its encoding and both branch targets must be valid; exactly one recognized sequence is required, including already-corrected matches. Different instruction layouts, ambiguous matches and other architectures are rejected. This narrow decoder is not a general-purpose disassembler. The known library retains its expected patched SHA-256 check; new matches are experimental, not proof of hardware compatibility.
 
-A root-owned copy is installed as a standard Homebrew startup hook at `/var/lib/webosbrew/init.d/85-bluetooth-hid-fix`. Homebrew failsafe skips this hook. If the application has been uninstalled, the hook skips execution. To recover over SSH, remove that hook and reboot. The log is at `/var/lib/webosbrew/bluetooth-hid-fix.log`.
+Enabling prepares and hashes a patched copy once for the exact current library, in a root-owned private cache. At boot the hook verifies the input and cached output hashes, and refuses to apply a stale cache after an OTA update. Open the app and explicitly enable again to prepare a new firmware candidate. Disabling removes the cache and startup hook; a full reboot restores the original library. The firmware is never written; a private temporary copy is bind-mounted. Existing foreign mounts and inactive Bluetooth services are skipped. The Bluetooth service is restarted; on failure the script attempts to unmount and restart the original service. Bluetooth devices may disconnect temporarily.
 
-The tested one-byte patch was previously verified on hardware for SNES controller LEDs; this standalone integration, boot sequence, package installation and other devices are not yet verified. No LG binaries are included.
+A root-owned copy is installed as a standard Homebrew startup hook at `/var/lib/webosbrew/init.d/85-bluetooth-hid-fix`. Homebrew failsafe skips this hook. If the application has been uninstalled, the hook skips execution. To recover over SSH, remove that hook and reboot. The private cache is at `/var/lib/webosbrew/bluetooth-hid-fix` (it can be removed after disabling). The log is at `/var/lib/webosbrew/bluetooth-hid-fix.log`.
+
+The tested one-byte patch was previously verified on hardware for SNES controller LEDs; this standalone integration, boot sequence, package installation and dynamic matches on other firmware are not yet verified. No LG binaries are included.
+
+Inspect a local library without changing it: `sh app/patch.sh --scan /path/to/libbluetooth.default.so`. `--build SOURCE DESTINATION` creates a separate candidate copy; it does not install or activate it.
 
 ## Build
 
