@@ -13,9 +13,7 @@ App ID: `com.github.rf1705.bluetoothhidfix`. Version: 0.1.1.
 
 **Migration from 0.1.0:** The application ID changed to comply with the Homebrew repository naming policy. Disable the old app's boot hook, fully reboot, and uninstall the old app before installing 0.1.1. The new ID is a separate app, not an in-place update.
 
-Download the IPK from the [Actions build](https://github.com/RF1705/Bluetooth-HID-Fix/actions) or install a published release via the Homebrew Channel. After a release is published, add this custom repository URL to the Homebrew Channel:
-
-https://github.com/RF1705/Bluetooth-HID-Fix/releases/latest/download/repo.json
+Download the IPK from the [latest release](https://github.com/RF1705/Bluetooth-HID-Fix/releases/latest) or an [Actions build](https://github.com/RF1705/Bluetooth-HID-Fix/actions).
 
 Rooted Homebrew Channel is required. The app uses its existing local exec API for fixed commands only, so no additional privileged Luna service or modification of the channel is required. Access to that API from a standalone app must be confirmed on-device.
 
@@ -55,7 +53,7 @@ rm app/bin/hid-scan-x86_64
 
 Bundled Capstone, musl and Zig license notices are copied into `app/licenses`. The host build is for testing only; the IPK contains the ARMv7 and AArch64 helpers.
 
-Run `cp assets/icon160.png icon160.png`, install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK, manifest, icon and repository index. Publish the draft only after hardware testing.
+Install `@webos-tools/cli@3.2.6`, then `ares-package app`, `python3 tools/check-ipk.py`, and `python3 tools/manifest.py`. CI builds and tests on main; matching version tags create a draft GitHub release containing the IPK and manifest. The manifest references the icon in the tagged source tree. Publish the draft only after hardware testing.
 
 ## Support development
 
