@@ -1,12 +1,12 @@
 (function () {
   'use strict';
   var base = 'luna://org.webosbrew.hbchannel.service/';
-  var script = '/media/developer/apps/usr/palm/applications/com.rf1705.bluetoothhidfix/patch.sh';
-  var busy = false, bridge = null, state = 'unknown', enabled = false, reachable = false;
+  var script = '/media/developer/apps/usr/palm/applications/com.github.rf1705.bluetoothhidfix/patch.sh';
+  var busy = false, bridge = null, state = 'unknown', enabled = false, prepared = false, reachable = false;
   function el(id) { return document.getElementById(id); }
   function text(id, value) { el(id).textContent = value; }
   function buttons() {
-    el('enable').disabled = busy || !reachable || enabled || (state !== 'supported' && state !== 'patched');
+    el('enable').disabled = busy || !reachable || (enabled && prepared) || (state !== 'supported' && state !== 'candidate');
     el('disable').disabled = busy || !reachable || !enabled;
     el('refresh').disabled = busy;
   }
@@ -25,7 +25,7 @@
           done(result.returnValue === false ? (result.stderrString || result.errorText || 'Request failed') : null, result);
         } catch (e) { done(String(e)); }
       };
-      timer = setTimeout(function () { done('Homebrew Channel request timed out.'); }, 30000);
+      timer = setTimeout(function () { done('Homebrew Channel request timed out.'); }, 120000);
       bridge.call(base + method, JSON.stringify(payload));
     } catch (e) { done(String(e)); }
   }
@@ -39,7 +39,7 @@
     exec('--status', function (err, result) {
       busy = false; reachable = !err;
       if (err) {
-        state = 'unknown'; enabled = false;
+        state = 'unknown'; enabled = false; prepared = false;
         text('state', 'Root service unavailable');
         text('detail', 'Requires a rooted Homebrew Channel with access to its local service.');
         text('enabled', 'Unknown'); text('hash', ''); text('log', ''); text('message', err);
@@ -48,9 +48,11 @@
         var match = /^state=(\w+)/m.exec(out);
         state = match ? match[1] : 'unknown';
         enabled = /^enabled=yes$/m.test(out);
-        text('state', ({supported:'Supported firmware',patched:'Patched library visible',unsupported:'Unsupported firmware'})[state] || 'Unknown');
-        text('detail', state === 'unsupported' ? 'No patch will be applied to an unknown library.' : state === 'patched' ? 'Verified patched library is visible in the service mount namespace.' : 'The original library matches the supported SHA-256.');
-        text('enabled', enabled ? 'Enabled on next boot' : 'Disabled on next boot');
+        prepared = /^prepared=yes$/m.test(out);
+        el('enable').textContent = state === 'candidate' ? 'Enable experimental fix' : 'Enable on boot';
+        text('state', ({supported:'Hardware-tested firmware',candidate:'Experimental firmware match',patched:'Patched library visible',stockfixed:'Corrected instruction detected',unsupported:'Unsupported firmware',unavailable:'Scanner unavailable'})[state] || 'Unknown');
+        text('detail', ({unsupported:'No unique recognizable HID instruction sequence; no patch will be applied.',unavailable:'The native Capstone scanner could not run on this device. No patch will be prepared.',candidate:'A unique matching ARM/Thumb instruction sequence was found. This firmware has not been hardware-tested; enable only if you accept the risk.',patched:'Prepared patched library is visible.',stockfixed:'The recognized sequence already contains the corrected instruction.',supported:'The library matches the hardware-tested firmware hash.'})[state] || 'Unable to verify firmware.');
+        text('enabled', enabled ? (prepared ? 'Enabled on next boot' : 'Previous firmware configured; prepare again') : 'Disabled on next boot');
         text('hash', ( /^sha256=(.*)$/m.exec(out) || ['', ''])[1]);
         text('log', out.indexOf('Last boot: ') >= 0 ? out.slice(out.indexOf('Last boot: ')) : '');
         if (!keepMessage) text('message', '');

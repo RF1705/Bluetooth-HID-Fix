@@ -1,7 +1,9 @@
-app/icon.png
-app/largeIcon.png
 icon160.png
 *.ipk
 *.manifest.json
 repo.json
 __pycache__/
+.build/
+.deps/
+app/bin/
+app/licenses/
